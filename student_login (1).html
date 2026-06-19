@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login — Meridian University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* ─── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ─── Root Variables ─────────────────────────────────────── */
+:root {
+  --navy:        #0F2D5C;
+  --navy-mid:    #185FA5;
+  --navy-light:  #378ADD;
+  --white:       #FFFFFF;
+  --surface:     #F7F9FC;
+  --border:      #D8E2EF;
+  --border-dark: #B0C4DE;
+  --text-main:   #1A2B45;
+  --text-muted:  #5A7A9F;
+  --text-light:  #8EA8C3;
+  --error:       #D63B3B;
+  --error-bg:    #FFF0F0;
+  --success:     #1A6B3A;
+  --success-bg:  #F0FAF3;
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   18px;
+  --shadow-card: 0 4px 32px rgba(15, 45, 92, 0.13), 0 1px 4px rgba(15, 45, 92, 0.07);
+  --shadow-btn:  0 2px 10px rgba(15, 45, 92, 0.25);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-ui:      'Inter', -apple-system, sans-serif;
+  --transition:   0.18s ease;
+}
+
+/* ─── Page ───────────────────────────────────────────────── */
+body {
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  background: linear-gradient(135deg, #0F2D5C 0%, #1A4A8A 40%, #2B7CC7 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Decorative dot-grid overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+/* ─── Floating shapes (signature element) ────────────────── */
+.bg-shape {
+  position: fixed;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  pointer-events: none;
+  animation: float 12s ease-in-out infinite;
+}
+.bg-shape:nth-child(1) { width: 340px; height: 340px; top: -80px; right: -80px; animation-delay: 0s; }
+.bg-shape:nth-child(2) { width: 200px; height: 200px; bottom: 60px; left: -60px; animation-delay: -4s; }
+.bg-shape:nth-child(3) { width: 120px; height: 120px; top: 50%; right: 8%; animation-delay: -8s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%       { transform: translateY(-18px) scale(1.03); }
+}
+
+/* ─── Main Card ──────────────────────────────────────────── */
+.card {
+  width: 100%;
+  max-width: 880px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Left Panel ─────────────────────────────────────────── */
+.panel-left {
+  background: var(--navy);
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Crest watermark */
+.panel-left::after {
+  content: '';
+  position: absolute;
+  bottom: -48px;
+  right: -48px;
+  width: 280px;
+  height: 280px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M100 10 L190 50 L190 100 Q190 160 100 190 Q10 160 10 100 L10 50 Z' stroke='white' stroke-width='2.5' fill='none'/%3E%3Cpath d='M100 32 L168 62 L168 100 Q168 148 100 170 Q32 148 32 100 L32 62 Z' stroke='white' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='100' cy='96' r='24' stroke='white' stroke-width='1.5' fill='none'/%3E%3Cline x1='100' y1='48' x2='100' y2='72' stroke='white' stroke-width='1.5'/%3E%3Cline x1='100' y1='120' x2='100' y2='144' stroke='white' stroke-width='1.5'/%3E%3Cline x1='52' y1='96' x2='76' y2='96' stroke='white' stroke-width='1.5'/%3E%3Cline x1='124' y1='96' x2='148' y2='96' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 52px;
+  height: 52px;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 28px; height: 28px; }
+
+.logo-text h1 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--white);
+  line-height: 1.2;
+}
+
+.logo-text p {
+  font-size: 10.5px;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.panel-tagline {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0 24px;
+}
+
+.panel-tagline h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--white);
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+
+.panel-tagline p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.65;
+}
+
+.feature-list {
+  list-style: none;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.65);
+}
+
+.feat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7DB8F7;
+  flex-shrink: 0;
+}
+
+.panel-session {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.05em;
+}
+
+/* ─── Right Panel (Form) ─────────────────────────────────── */
+.panel-right {
+  padding: 48px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--white);
+}
+
+.form-header { margin-bottom: 28px; }
+
+.form-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.form-header p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* ─── Form Fields ────────────────────────────────────────── */
+.field { margin-bottom: 18px; }
+
+label.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 13px;
+  width: 18px;
+  height: 18px;
+  color: var(--text-light);
+  pointer-events: none;
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 13px 11px 40px;
+  font-size: 14px;
+  font-family: var(--font-ui);
+  color: var(--text-main);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.form-input::placeholder { color: var(--text-light); }
+
+.form-input:hover { border-color: var(--border-dark); }
+
+.form-input:focus {
+  background: var(--white);
+  border-color: var(--navy-mid);
+  box-shadow: 0 0 0 3.5px rgba(24, 95, 165, 0.12);
+}
+
+.form-input.is-error {
+  border-color: var(--error);
+  background: var(--error-bg);
+  box-shadow: 0 0 0 3px rgba(214, 59, 59, 0.1);
+}
+
+.error-msg {
+  font-size: 12px;
+  color: var(--error);
+  margin-top: 5px;
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+.error-msg.show { display: flex; }
+.error-msg svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+.toggle-pw {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  transition: color var(--transition);
+}
+.toggle-pw:hover { color: var(--text-muted); }
+.toggle-pw svg { width: 18px; height: 18px; }
+
+/* ─── Remember / Forgot row ──────────────────────────────── */
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.remember-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--navy-mid);
+  cursor: pointer;
+}
+
+.forgot-link {
+  font-size: 13.5px;
+  color: var(--navy-mid);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+.forgot-link:hover { color: var(--navy); text-decoration: underline; }
+
+/* ─── Login Button ───────────────────────────────────────── */
+.btn-login {
+  width: 100%;
+  padding: 12px 20px;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  font-weight: 500;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.btn-login svg { width: 18px; height: 18px; }
+.btn-login:hover { background: var(--navy-mid); box-shadow: 0 4px 18px rgba(24, 95, 165, 0.35); }
+.btn-login:active { transform: scale(0.988); }
+
+/* ─── Divider ────────────────────────────────────────────── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  font-size: 12px;
+  color: var(--text-light);
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── Register Link ──────────────────────────────────────── */
+.register-link {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.register-link a {
+  color: var(--navy-mid);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+.register-link a:hover { color: var(--navy); text-decoration: underline; }
+
+/* ─── Toast ──────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--navy);
+  color: var(--white);
+  font-size: 13.5px;
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--success); }
+.toast.error-toast { background: #9B2B2B; }
+.toast svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+/* ─── Footer ─────────────────────────────────────────────── */
+footer {
+  margin-top: 20px;
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.38);
+  text-align: center;
+  z-index: 1;
+  line-height: 1.7;
+}
+footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .card { grid-template-columns: 1fr; max-width: 420px; }
+  .panel-left { display: none; }
+  .panel-right { padding: 36px 28px; }
+}
+
+@media (max-width: 420px) {
+  .panel-right { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Decorative background shapes -->
+<div class="bg-shape"></div>
+<div class="bg-shape"></div>
+<div class="bg-shape"></div>
+
+<!-- ── Main Login Card ───────────────────────────────────── -->
+<main class="card" role="main">
+
+  <!-- Left branding panel -->
+  <section class="panel-left" aria-hidden="true">
+    <div class="logo-block">
+      <div class="logo-icon">
+        <!-- Graduation cap icon -->
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 4L2 10L14 16L26 10L14 4Z" stroke="#7DB8F7" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+          <path d="M6 12.5V19C6 19 9 22 14 22C19 22 22 19 22 19V12.5" stroke="#7DB8F7" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <line x1="26" y1="10" x2="26" y2="17" stroke="#7DB8F7" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>Meridian University</h1>
+        <p>Student Management System</p>
+      </div>
+    </div>
+
+    <div class="panel-tagline">
+      <h2>Your academic<br>life, unified.</h2>
+      <p>Access grades, attendance, registrations, fee status, and campus notices — all from one secure portal.</p>
+      <ul class="feature-list">
+        <li><span class="feat-dot"></span>Real-time attendance tracking</li>
+        <li><span class="feat-dot"></span>Marks &amp; semester results</li>
+        <li><span class="feat-dot"></span>Course registration &amp; timetable</li>
+        <li><span class="feat-dot"></span>Fee payment &amp; receipts</li>
+        <li><span class="feat-dot"></span>Placement &amp; internship board</li>
+      </ul>
+    </div>
+
+    <p class="panel-session">Academic Year 2025–26 &nbsp;·&nbsp; Semester II</p>
+  </section>
+
+  <!-- Right form panel -->
+  <section class="panel-right">
+    <div class="form-header">
+      <h2>Sign in</h2>
+      <p>Enter your student credentials to continue</p>
+    </div>
+
+    <!-- Student ID -->
+    <div class="field">
+      <label class="field-label" for="studentId">Student ID</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>
+        </svg>
+        <input class="form-input" type="text" id="studentId" placeholder="e.g. MU2024001" autocomplete="username" aria-describedby="sid-error">
+      </div>
+      <p class="error-msg" id="sid-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please enter your Student ID.
+      </p>
+    </div>
+
+    <!-- Password -->
+    <div class="field">
+      <label class="field-label" for="password">Password</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <input class="form-input" type="password" id="password" placeholder="Your password" autocomplete="current-password" aria-describedby="pwd-error" style="padding-right: 44px;">
+        <button class="toggle-pw" id="togglePw" type="button" aria-label="Show password">
+          <!-- Eye icon -->
+          <svg id="eyeShow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <!-- Eye-off icon (hidden by default) -->
+          <svg id="eyeHide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.07 18.07 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+      <p class="error-msg" id="pwd-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please enter your password.
+      </p>
+    </div>
+
+    <!-- Remember / Forgot row -->
+    <div class="form-row">
+      <label class="remember-label">
+        <input type="checkbox" id="rememberMe"> Remember me
+      </label>
+      <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+    </div>
+
+    <!-- Login button -->
+    <button class="btn-login" id="loginBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+      Sign in to Portal
+    </button>
+
+    <div class="divider">or</div>
+
+    <p class="register-link">
+      New student? <a href="#">Create your account</a>
+    </p>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <p>&copy; 2025 Meridian University. All rights reserved.</p>
+  <p>For IT support, contact <a href="mailto:helpdesk@meridian.edu">helpdesk@meridian.edu</a></p>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg id="toastIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+  <span id="toastMsg">Login successful! Redirecting…</span>
+</div>
+
+<!-- ── JavaScript ─────────────────────────────────────────── -->
+<script>
+  "use strict";
+
+  /* ── Elements ── */
+  const sidEl     = document.getElementById('studentId');
+  const pwdEl     = document.getElementById('password');
+  const sidErr    = document.getElementById('sid-error');
+  const pwdErr    = document.getElementById('pwd-error');
+  const toggleBtn = document.getElementById('togglePw');
+  const eyeShow   = document.getElementById('eyeShow');
+  const eyeHide   = document.getElementById('eyeHide');
+  const loginBtn  = document.getElementById('loginBtn');
+  const forgotLink= document.getElementById('forgotLink');
+  const toast     = document.getElementById('toast');
+  const toastMsg  = document.getElementById('toastMsg');
+  const toastIcon = document.getElementById('toastIcon');
+
+  /* ── Show/Hide Password ── */
+  toggleBtn.addEventListener('click', () => {
+    const isHidden = pwdEl.type === 'password';
+    pwdEl.type = isHidden ? 'text' : 'password';
+    eyeShow.style.display = isHidden ? 'none'  : '';
+    eyeHide.style.display = isHidden ? ''      : 'none';
+    toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+  });
+
+  /* ── Toast helper ── */
+  let toastTimer;
+  function showToast(msg, type = 'default') {
+    clearTimeout(toastTimer);
+    toastMsg.textContent = msg;
+    toast.className = 'toast';
+    if (type === 'success') toast.classList.add('success');
+    if (type === 'error')   toast.classList.add('error-toast');
+
+    /* swap icon */
+    if (type === 'success') {
+      toastIcon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+    } else if (type === 'error') {
+      toastIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+    } else {
+      toastIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+    }
+
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  /* ── Field validation helper ── */
+  function validateField(inputEl, errEl, message) {
+    if (!inputEl.value.trim()) {
+      inputEl.classList.add('is-error');
+      errEl.classList.add('show');
+      return false;
+    }
+    inputEl.classList.remove('is-error');
+    errEl.classList.remove('show');
+    return true;
+  }
+
+  /* Clear errors on typing */
+  sidEl.addEventListener('input', () => {
+    sidEl.classList.remove('is-error');
+    sidErr.classList.remove('show');
+  });
+  pwdEl.addEventListener('input', () => {
+    pwdEl.classList.remove('is-error');
+    pwdErr.classList.remove('show');
+  });
+
+  /* Submit on Enter key */
+  [sidEl, pwdEl].forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') loginBtn.click();
+    });
+  });
+
+  /* ── Login handler ── */
+  loginBtn.addEventListener('click', () => {
+    const sidOk = validateField(sidEl, sidErr, 'Please enter your Student ID.');
+    const pwdOk = validateField(pwdEl, pwdErr, 'Please enter your password.');
+
+    if (!sidOk || !pwdOk) return;
+
+    /* Simulate login (replace with real API call) */
+    loginBtn.textContent = 'Signing in…';
+    loginBtn.disabled = true;
+
+    setTimeout(() => {
+      showToast('Login successful! Redirecting to dashboard…', 'success');
+      loginBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        Sign in to Portal
+      `;
+      loginBtn.disabled = false;
+      /* In a real app: window.location.href = 'dashboard.html'; */
+    }, 1200);
+  });
+
+  /* ── Forgot Password handler ── */
+  forgotLink.addEventListener('click', e => {
+    e.preventDefault();
+    const sid = sidEl.value.trim();
+    if (!sid) {
+      showToast('Enter your Student ID first, then click Forgot Password.', 'error');
+      sidEl.focus();
+    } else {
+      showToast(`Password reset link sent to your registered email for ${sid}.`, 'success');
+    }
+  });
+</script>
+
+</body>
+</html>
